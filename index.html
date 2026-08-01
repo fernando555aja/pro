@@ -1,0 +1,552 @@
+
+
+Sipbar pengadaan barang · HTML
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPBAR — Sistem Informasi Pengadaan Barang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F2E8;
+    --paper-2:#EFE8D8;
+    --ink:#20263A;
+    --ink-soft:#565C72;
+    --navy:#1B2A4A;
+    --navy-2:#28395F;
+    --brass:#B8892F;
+    --brass-light:#E8C77E;
+    --green:#2F6B4F;
+    --green-bg:#E4EEE7;
+    --red:#9B3B3B;
+    --red-bg:#F3E4E1;
+    --amber:#B4791F;
+    --amber-bg:#F7EAD3;
+    --line:#D9D0BB;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, rgba(27,42,74,0.02) 0px, rgba(27,42,74,0.02) 1px, transparent 1px, transparent 36px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px;}
+ 
+  /* ===== Letterhead ===== */
+  header.letterhead{
+    border-bottom:3px double var(--navy);
+    padding:28px 0 18px;
+    margin-bottom:28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:16px;}
+  .seal{
+    width:56px;height:56px;border-radius:50%;
+    border:2px solid var(--navy);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Source Serif 4', serif;
+    font-weight:700;font-size:20px;color:var(--navy);
+    position:relative;flex-shrink:0;
+  }
+  .seal::after{
+    content:"";position:absolute;inset:5px;border:1px solid var(--navy);border-radius:50%;
+  }
+  .brand h1{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;font-size:28px;letter-spacing:0.3px;
+    margin:0; color:var(--navy);
+  }
+  .brand p{margin:2px 0 0; font-size:12.5px; color:var(--ink-soft); letter-spacing:1.6px; text-transform:uppercase;}
+  .datebox{
+    text-align:right;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);
+  }
+  .datebox b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px;}
+ 
+  /* ===== Role switcher ===== */
+  .role-switch{
+    display:flex;gap:0;border:1px solid var(--navy);width:fit-content;
+    margin-bottom:26px;border-radius:var(--radius);overflow:hidden;
+  }
+  .role-switch button{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;font-weight:600;letter-spacing:0.4px;
+    padding:10px 22px;border:none;cursor:pointer;
+    background:var(--paper);color:var(--navy);
+    transition:background .15s ease, color .15s ease;
+  }
+  .role-switch button+button{border-left:1px solid var(--navy);}
+  .role-switch button.active{background:var(--navy);color:var(--paper);}
+  .role-switch button .sub{display:block;font-weight:400;font-size:10.5px;opacity:.75;letter-spacing:0.3px;text-transform:none;}
+ 
+  /* ===== Dashboard stat strip ===== */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);
+    margin-bottom:30px;
+  }
+  .stat{background:var(--paper);padding:18px 20px;}
+  .stat .n{font-family:'Source Serif 4',serif;font-size:32px;font-weight:700;color:var(--navy);line-height:1;}
+  .stat .l{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px;margin-top:6px;}
+  .stat.pending .n{color:var(--amber);}
+  .stat.approved .n{color:var(--green);}
+  .stat.rejected .n{color:var(--red);}
+ 
+  /* ===== Section titles ===== */
+  .section-title{
+    display:flex;align-items:center;gap:12px;margin:0 0 16px;
+  }
+  .section-title h2{
+    font-family:'Source Serif 4',serif;font-size:19px;font-weight:600;color:var(--navy);margin:0;white-space:nowrap;
+  }
+  .section-title .rule{flex:1;height:1px;background:var(--line);}
+  .section-title .tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);border:1px solid var(--line);padding:3px 8px;letter-spacing:0.5px;}
+ 
+  /* ===== Form card ===== */
+  .card{
+    background:#fffdf8;border:1px solid var(--line);
+    padding:26px;margin-bottom:36px;
+    box-shadow:0 1px 0 rgba(27,42,74,0.03);
+  }
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.full{grid-column:1/-1;}
+  .field label{font-size:12px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.5px;}
+  .field input, .field select, .field textarea{
+    font-family:'IBM Plex Sans',sans-serif;font-size:14.5px;color:var(--ink);
+    border:1px solid var(--line);background:var(--paper);
+    padding:10px 12px;border-radius:var(--radius);
+    outline:none;
+  }
+  .field textarea{resize:vertical;min-height:64px;font-family:'IBM Plex Sans',sans-serif;}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--navy);background:#fff;
+    box-shadow:0 0 0 3px rgba(27,42,74,0.08);
+  }
+  .form-actions{margin-top:20px;display:flex;justify-content:flex-end;gap:12px;}
+  .btn{
+    font-family:'IBM Plex Sans',sans-serif;font-size:13.5px;font-weight:600;
+    padding:11px 24px;border-radius:var(--radius);cursor:pointer;letter-spacing:0.3px;
+    border:1px solid transparent;transition:transform .1s ease, opacity .15s ease;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--navy);color:var(--paper);border-color:var(--navy);}
+  .btn-primary:hover{background:var(--navy-2);}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--navy);color:var(--navy);}
+  .btn-approve{background:var(--green);color:#fff;}
+  .btn-approve:hover{opacity:.9;}
+  .btn-reject{background:var(--red);color:#fff;}
+  .btn-reject:hover{opacity:.9;}
+  .btn-sm{padding:7px 14px;font-size:12.5px;}
+ 
+  /* ===== Table / ledger ===== */
+  .ledger{width:100%;border-collapse:collapse;font-size:13.5px;}
+  .ledger thead th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;
+    color:var(--ink-soft);font-weight:600;padding:0 14px 10px;border-bottom:2px solid var(--navy);
+  }
+  .ledger tbody tr{border-bottom:1px solid var(--line);}
+  .ledger tbody tr:hover{background:rgba(184,137,47,0.06);}
+  .ledger td{padding:14px 14px;vertical-align:top;}
+  .no{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);font-size:12.5px;}
+  .item-name{font-weight:600;color:var(--ink);}
+  .item-meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .reason{font-size:12.5px;color:var(--ink-soft);max-width:260px;}
+ 
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;
+    padding:5px 10px;border-radius:20px;white-space:nowrap;
+  }
+  .badge.pending{background:var(--amber-bg);color:var(--amber);}
+  .badge.approved{background:var(--green-bg);color:var(--green);}
+  .badge.rejected{background:var(--red-bg);color:var(--red);}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+ 
+  /* Stamp effect on decided rows */
+  .stamp{
+    position:relative;display:inline-block;
+    font-family:'Source Serif 4',serif;font-weight:700;font-size:12px;
+    letter-spacing:1.5px;text-transform:uppercase;
+    padding:4px 10px;border:2px solid currentColor;border-radius:3px;
+    transform:rotate(-6deg);
+    animation:stampIn .35s cubic-bezier(.2,1.4,.4,1);
+  }
+  .stamp.approved{color:var(--green);}
+  .stamp.rejected{color:var(--red);}
+  @keyframes stampIn{
+    0%{transform:rotate(-6deg) scale(2.2);opacity:0;}
+    60%{opacity:1;}
+    100%{transform:rotate(-6deg) scale(1);opacity:1;}
+  }
+ 
+  .actions-cell{display:flex;gap:8px;flex-wrap:wrap;}
+  .note-input{
+    width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;
+    border:1px solid var(--line);background:var(--paper);
+    padding:7px 9px;border-radius:var(--radius);margin-bottom:8px;outline:none;
+  }
+  .note-input:focus{border-color:var(--navy);background:#fff;}
+ 
+  .empty{
+    text-align:center;padding:50px 20px;color:var(--ink-soft);
+    border:1px dashed var(--line);background:#fffdf8;
+  }
+  .empty b{display:block;color:var(--navy);font-family:'Source Serif 4',serif;font-size:16px;margin-bottom:6px;}
+ 
+  footer{
+    margin-top:60px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+ 
+  @media (max-width:760px){
+    .form-grid{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .ledger{display:block;overflow-x:auto;white-space:nowrap;}
+    header.letterhead{flex-direction:column;align-items:flex-start;}
+  }
+ 
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+ 
+  <header class="letterhead">
+    <div class="brand">
+      <div class="seal">SP</div>
+      <div>
+        <h1>SIPBAR</h1>
+        <p>Sistem Informasi Pengadaan Barang</p>
+      </div>
+    </div>
+    <div class="datebox">
+      <b id="todayLabel"></b>
+      Register Pengajuan &amp; Persetujuan
+    </div>
+  </header>
+ 
+  <div class="role-switch" role="tablist" aria-label="Pilih peran">
+    <button id="btnAdmin" class="active" onclick="setRole('admin')">
+      Admin
+      <span class="sub">Ajukan barang baru</span>
+    </button>
+    <button id="btnAtasan" onclick="setRole('atasan')">
+      Atasan
+      <span class="sub">Setujui / tolak pengajuan</span>
+    </button>
+  </div>
+ 
+  <section class="stats">
+    <div class="stat">
+      <div class="n" id="statTotal">0</div>
+      <div class="l">Total Pengajuan</div>
+    </div>
+    <div class="stat pending">
+      <div class="n" id="statPending">0</div>
+      <div class="l">Menunggu Persetujuan</div>
+    </div>
+    <div class="stat approved">
+      <div class="n" id="statApproved">0</div>
+      <div class="l">Disetujui</div>
+    </div>
+    <div class="stat rejected">
+      <div class="n" id="statRejected">0</div>
+      <div class="l">Ditolak</div>
+    </div>
+  </section>
+ 
+  <!-- ===== ADMIN VIEW ===== -->
+  <div id="viewAdmin">
+    <div class="section-title">
+      <h2>Formulir Pengajuan Barang Baru</h2>
+      <div class="rule"></div>
+      <div class="tag">ADMIN</div>
+    </div>
+ 
+    <form class="card" id="formPengajuan">
+      <div class="form-grid">
+        <div class="field">
+          <label for="namaBarang">Nama Barang</label>
+          <input type="text" id="namaBarang" placeholder="Contoh: Laptop ASUS ExpertBook" required>
+        </div>
+        <div class="field">
+          <label for="kategori">Kategori</label>
+          <select id="kategori" required>
+            <option value="" disabled selected>Pilih kategori</option>
+            <option>Elektronik &amp; IT</option>
+            <option>Alat Tulis Kantor</option>
+            <option>Furnitur</option>
+            <option>Peralatan Operasional</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="jumlah">Jumlah</label>
+          <input type="number" id="jumlah" min="1" value="1" required>
+        </div>
+        <div class="field">
+          <label for="satuan">Satuan</label>
+          <select id="satuan" required>
+            <option value="" disabled selected>Pilih satuan</option>
+            <option>Unit</option>
+            <option>Buah</option>
+            <option>Set</option>
+            <option>Paket</option>
+            <option>Rim</option>
+            <option>Box</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="estimasi">Estimasi Harga (Rp)</label>
+          <input type="number" id="estimasi" min="0" placeholder="0" required>
+        </div>
+        <div class="field">
+          <label for="prioritas">Tingkat Kebutuhan</label>
+          <select id="prioritas" required>
+            <option value="Rendah">Rendah</option>
+            <option value="Sedang" selected>Sedang</option>
+            <option value="Tinggi">Tinggi — mendesak</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="alasan">Justifikasi Pengajuan</label>
+          <textarea id="alasan" placeholder="Jelaskan alasan dan kebutuhan atas pengajuan barang ini..." required></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="reset" class="btn btn-ghost">Bersihkan</button>
+        <button type="submit" class="btn btn-primary">Kirim Pengajuan</button>
+      </div>
+    </form>
+ 
+    <div class="section-title">
+      <h2>Riwayat Pengajuan Saya</h2>
+      <div class="rule"></div>
+      <div class="tag" id="adminCountTag">0 pengajuan</div>
+    </div>
+    <div id="adminTableWrap"></div>
+  </div>
+ 
+  <!-- ===== ATASAN VIEW ===== -->
+  <div id="viewAtasan" hidden>
+    <div class="section-title">
+      <h2>Persetujuan Pengajuan Barang</h2>
+      <div class="rule"></div>
+      <div class="tag">ATASAN</div>
+    </div>
+    <div id="atasanTableWrap"></div>
+  </div>
+ 
+  <footer>
+    <span>SIPBAR — Sistem Informasi Pengadaan Barang</span>
+    <span>Data tersimpan sementara selama sesi berjalan</span>
+  </footer>
+</div>
+ 
+<script>
+  // ===== State (in-memory, resets on reload — no browser storage per platform constraints) =====
+  let requests = [
+    {
+      id: 1001,
+      nama: "Printer LaserJet Multifungsi",
+      kategori: "Elektronik & IT",
+      jumlah: 2,
+      satuan: "Unit",
+      estimasi: 4500000,
+      prioritas: "Sedang",
+      alasan: "Printer lama sering macet dan menghambat proses pencetakan dokumen operasional harian.",
+      status: "pending",
+      tanggal: new Date(),
+      catatan: ""
+    },
+    {
+      id: 1002,
+      nama: "Kursi Kerja Ergonomis",
+      kategori: "Furnitur",
+      jumlah: 5,
+      satuan: "Buah",
+      estimasi: 1250000,
+      prioritas: "Rendah",
+      alasan: "Penggantian kursi lama yang sudah rusak di ruang staf.",
+      status: "approved",
+      tanggal: new Date(Date.now() - 86400000 * 2),
+      catatan: "Disetujui, sesuaikan dengan anggaran triwulan ini."
+    },
+    {
+      id: 1003,
+      nama: "Proyektor Ruang Rapat",
+      kategori: "Elektronik & IT",
+      jumlah: 1,
+      satuan: "Unit",
+      estimasi: 8900000,
+      prioritas: "Tinggi",
+      alasan: "Proyektor rusak total, ruang rapat utama tidak dapat digunakan untuk presentasi.",
+      status: "rejected",
+      tanggal: new Date(Date.now() - 86400000 * 4),
+      catatan: "Ajukan ulang dengan penawaran harga dari 2 vendor pembanding."
+    }
+  ];
+  let idCounter = 1004;
+  let currentRole = 'admin';
+ 
+  const rupiah = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+  const tanggalFmt = (d) => new Date(d).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+  const nomorFmt = (id) => 'PB-' + new Date().getFullYear() + '-' + String(id).padStart(4,'0');
+ 
+  document.getElementById('todayLabel').textContent =
+    new Date().toLocaleDateString('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+ 
+  function setRole(role){
+    currentRole = role;
+    document.getElementById('viewAdmin').hidden = role !== 'admin';
+    document.getElementById('viewAtasan').hidden = role !== 'atasan';
+    document.getElementById('btnAdmin').classList.toggle('active', role === 'admin');
+    document.getElementById('btnAtasan').classList.toggle('active', role === 'atasan');
+    render();
+  }
+ 
+  function badge(status){
+    const map = { pending:'Menunggu', approved:'Disetujui', rejected:'Ditolak' };
+    return `<span class="badge ${status}">${map[status]}</span>`;
+  }
+ 
+  function renderStats(){
+    document.getElementById('statTotal').textContent = requests.length;
+    document.getElementById('statPending').textContent = requests.filter(r=>r.status==='pending').length;
+    document.getElementById('statApproved').textContent = requests.filter(r=>r.status==='approved').length;
+    document.getElementById('statRejected').textContent = requests.filter(r=>r.status==='rejected').length;
+  }
+ 
+  function renderAdminTable(){
+    const wrap = document.getElementById('adminTableWrap');
+    document.getElementById('adminCountTag').textContent = requests.length + ' pengajuan';
+    if (requests.length === 0){
+      wrap.innerHTML = `<div class="empty"><b>Belum ada pengajuan</b>Gunakan formulir di atas untuk mengajukan barang baru.</div>`;
+      return;
+    }
+    const rows = [...requests].sort((a,b)=>b.id-a.id).map(r => `
+      <tr>
+        <td class="no">${nomorFmt(r.id)}<div class="item-meta">${tanggalFmt(r.tanggal)}</div></td>
+        <td>
+          <div class="item-name">${escapeHtml(r.nama)}</div>
+          <div class="item-meta">${escapeHtml(r.kategori)} · ${r.jumlah} ${escapeHtml(r.satuan)} · ${rupiah(r.estimasi)}</div>
+        </td>
+        <td class="reason">${escapeHtml(r.alasan)}</td>
+        <td>
+          ${r.status === 'pending' ? badge(r.status) : `<span class="stamp ${r.status}">${r.status === 'approved' ? 'Disetujui' : 'Ditolak'}</span>`}
+          ${r.catatan ? `<div class="item-meta" style="margin-top:6px;max-width:200px;">Catatan atasan: ${escapeHtml(r.catatan)}</div>` : ''}
+        </td>
+      </tr>
+    `).join('');
+    wrap.innerHTML = `
+      <table class="ledger">
+        <thead><tr><th>No. Pengajuan</th><th>Barang</th><th>Justifikasi</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+ 
+  function renderAtasanTable(){
+    const wrap = document.getElementById('atasanTableWrap');
+    if (requests.length === 0){
+      wrap.innerHTML = `<div class="empty"><b>Belum ada pengajuan masuk</b>Pengajuan dari admin akan muncul di sini untuk ditinjau.</div>`;
+      return;
+    }
+    const rows = [...requests].sort((a,b)=>{
+      if (a.status==='pending' && b.status!=='pending') return -1;
+      if (a.status!=='pending' && b.status==='pending') return 1;
+      return b.id-a.id;
+    }).map(r => `
+      <tr>
+        <td class="no">${nomorFmt(r.id)}<div class="item-meta">${tanggalFmt(r.tanggal)}</div></td>
+        <td>
+          <div class="item-name">${escapeHtml(r.nama)}</div>
+          <div class="item-meta">${escapeHtml(r.kategori)} · ${r.jumlah} ${escapeHtml(r.satuan)} · ${rupiah(r.estimasi)}</div>
+          <div class="item-meta">Prioritas: ${escapeHtml(r.prioritas)}</div>
+        </td>
+        <td class="reason">${escapeHtml(r.alasan)}</td>
+        <td>
+          ${r.status === 'pending' ? `
+            <input type="text" class="note-input" id="note-${r.id}" placeholder="Catatan (opsional)">
+            <div class="actions-cell">
+              <button class="btn btn-approve btn-sm" onclick="decide(${r.id}, 'approved')">Setujui</button>
+              <button class="btn btn-reject btn-sm" onclick="decide(${r.id}, 'rejected')">Tolak</button>
+            </div>
+          ` : `
+            <span class="stamp ${r.status}">${r.status === 'approved' ? 'Disetujui' : 'Ditolak'}</span>
+            ${r.catatan ? `<div class="item-meta" style="margin-top:6px;max-width:220px;">Catatan: ${escapeHtml(r.catatan)}</div>` : ''}
+          `}
+        </td>
+      </tr>
+    `).join('');
+    wrap.innerHTML = `
+      <table class="ledger">
+        <thead><tr><th>No. Pengajuan</th><th>Barang</th><th>Justifikasi</th><th>Keputusan</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+ 
+  function decide(id, status){
+    const req = requests.find(r => r.id === id);
+    if (!req) return;
+    const noteEl = document.getElementById('note-' + id);
+    req.status = status;
+    req.catatan = noteEl ? noteEl.value.trim() : '';
+    render();
+  }
+ 
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+ 
+  function render(){
+    renderStats();
+    renderAdminTable();
+    renderAtasanTable();
+  }
+ 
+  document.getElementById('formPengajuan').addEventListener('submit', function(e){
+    e.preventDefault();
+    const nama = document.getElementById('namaBarang').value.trim();
+    const kategori = document.getElementById('kategori').value;
+    const jumlah = parseInt(document.getElementById('jumlah').value, 10);
+    const satuan = document.getElementById('satuan').value;
+    const estimasi = parseInt(document.getElementById('estimasi').value, 10) || 0;
+    const prioritas = document.getElementById('prioritas').value;
+    const alasan = document.getElementById('alasan').value.trim();
+ 
+    if (!nama || !kategori || !satuan || !alasan) return;
+ 
+    requests.push({
+      id: idCounter++,
+      nama, kategori, jumlah, satuan, estimasi, prioritas, alasan,
+      status: 'pending',
+      tanggal: new Date(),
+      catatan: ''
+    });
+ 
+    this.reset();
+    document.getElementById('prioritas').value = 'Sedang';
+    render();
+  });
+ 
+  render();
+</script>
+</body>
+</html>
+ 
